@@ -1,0 +1,25 @@
+# Virtual environment
+.venv/
+venv/
+
+# Python cache
+__pycache__/
+*.pyc
+
+# Sensitive files
+.env
+
+# Trained models
+models/*.keras
+models/*.h5
+
+# Dataset
+dataset/*
+!dataset/README.md
+
+# Backup files
+*_backup.*
+backend/main_before_dashboard.py
+
+# ZIP files
+*.zip

@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f4f5f0">
+  <title>SignSpeak — Image to text & speech</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="script.js" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <a href="./" class="brand"><span class="brand-icon" aria-hidden="true">✳</span><span>sign<span class="brand-accent">speak</span><small>AI</small></span></a>
+    <nav aria-label="Main navigation">
+      <a href="#workspace" class="nav-active">Workspace</a>
+      <a href="#analytics">Analytics</a><a href="#history">History</a>
+    </nav>
+    <div class="connection" id="connection" role="status"><span class="dot"></span><span id="connectionText">Connecting…</span></div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div>
+        <p class="eyebrow"><span></span> INDIAN SIGN LANGUAGE</p>
+        <h1>Give every sign<br> <em>a voice.</em></h1>
+        <p class="description">Turn static hand gesture images into readable characters and spoken words. Upload images in order to build a message.</p>
+      </div>
+      <div class="hero-art" aria-hidden="true">
+        <div class="art-orbit"></div><div class="art-orbit orbit-two"></div>
+        <div class="art-card card-small"><span>✋</span><i></i></div>
+        <div class="art-card card-main"><span>A</span><div class="art-line"></div><div class="art-line short"></div></div>
+        <div class="wave-card"><div class="wave"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
+      </div>
+    </section>
+
+    <section class="overview" aria-label="Today’s overview">
+      <div class="section-line"><h2>Today's overview</h2><span id="todayDate" class="muted"></span></div>
+      <div class="metric-grid">
+        <article class="metric"><span class="metric-icon">↗</span><span>Recognition sessions</span><strong id="dailySessions">0</strong><small>Completed requests today</small></article>
+        <article class="metric"><span class="metric-icon">✓</span><span>Recognized signs</span><strong id="dailyAccepted">0</strong><small>Accepted images today</small></article>
+        <article class="metric"><span class="metric-icon">◎</span><span>Mean confidence</span><strong id="dailyConfidence">—</strong><small>Not model accuracy</small></article>
+        <article class="metric featured"><span class="metric-icon">✳</span><span>Most frequent sign</span><strong id="dailyTop">—</strong><small id="dailyTopCount">No predictions yet</small></article>
+      </div>
+    </section>
+    <section id="workspace" class="workspace" aria-label="Gesture recognition workspace">
+      <div class="workspace-head"><h2>Recognition workspace</h2><button id="clearBtn" class="text-button" type="button" disabled>Clear all</button></div>
+      <div class="panels">
+        <section class="panel input-panel">
+          <div class="panel-heading"><div><span class="step">01</span><h3>Upload gestures</h3></div><span id="count" class="count">0 images</span></div>
+          <input id="fileInput" type="file" accept=".jpg,.jpeg,.png,.bmp,.webp" multiple hidden>
+          <button id="dropzone" type="button" class="dropzone">
+            <span class="upload-icon" aria-hidden="true">↑</span>
+            <strong>Drop gesture images here</strong>
+            <span>or <b>browse files</b> to get started</span>
+            <small>JPG, PNG, BMP, WEBP · max 10 MB each</small>
+          </button>
+          <div id="fileMessage" class="message" role="status" hidden></div>
+          <div id="queue" class="queue"></div>
+          <p class="hint" id="orderHint" hidden>Use ↑ and ↓ to arrange images in the order you want to read them.</p>
+          <div class="gender-field">
+            <label for="gender">Gender <span>(optional, self-reported)</span></label>
+            <select id="gender"><option value="unspecified">Prefer not to say</option><option value="female">Female</option><option value="male">Male</option><option value="other">Other / non-binary</option></select>
+          </div>
+          <button id="predictBtn" class="primary" type="button" disabled><span class="button-symbol">✳</span><span id="predictLabel">Recognize gestures</span><span class="right-arrow">↗</span></button>
+          <p class="privacy">Images are sent to your local FastAPI server for prediction. No database is used.</p>
+        </section>
+
+        <section class="panel result-panel">
+          <div class="panel-heading"><div><span class="step">02</span><h3>Recognition result</h3></div><span id="resultStatus" class="count">Waiting for input</span></div>
+          <div id="empty" class="empty-state">
+            <div class="empty-icon" aria-hidden="true"><span>“</span><span class="empty-lines"></span></div>
+            <h4>Your signs will appear here</h4>
+            <p>Upload an image, then select Recognize gestures.</p>
+          </div>
+          <div id="results" class="results" aria-live="polite" hidden></div>
+          <div class="output">
+            <p class="output-label">RECOGNIZED TEXT</p>
+            <div id="recognized" tabindex="0" class="recognized" aria-live="polite">—</div>
+            <div class="output-actions">
+              <button class="speak" id="speakBtn" disabled type="button"><span aria-hidden="true">◖))</span> Speak text</button>
+              <button class="secondary" id="copyBtn" disabled type="button">Copy text</button>
+            </div>
+            <p id="outputMessage" class="output-note" role="status">Your predicted characters will be combined in image order.</p>
+          </div>
+        </section>
+      </div>
+    </section>
+
+    <section id="analytics" class="analytics">
+      <div class="section-line"><div><h2>Usage analytics</h2><p class="muted">Based on your real predictions on this browser.</p></div><label class="date-label">Date <input id="analysisDate" type="date"></label></div>
+      <div class="analytics-grid">
+        <article class="panel"><h3>Most frequent signs</h3><p class="muted">Accepted predictions on the selected day</p><div id="frequentChart" class="chart"></div></article>
+        <article class="panel"><h3>Gender distribution</h3><p class="muted">Sessions by optional self-reported gender</p><div id="genderChart" class="chart"></div><small class="muted">Counts sessions, not unique people.</small></article>
+        <article class="panel wide"><h3>7-day activity</h3><p class="muted">Recognized images per day, ending on the selected date</p><div id="activityChart" class="activity-chart"></div></article>
+      </div>
+    </section>
+    <section id="history" class="history panel">
+      <div class="section-line"><div><h2>Prediction history</h2><p class="muted">Stored on this browser only. No uploaded images are saved.</p></div><div class="history-actions"><button id="exportBtn" class="secondary" disabled>Export CSV</button><button id="clearHistory" class="secondary danger-text" disabled>Clear history</button></div></div>
+      <div class="table-scroll"><table><thead><tr><th>Time</th><th>Recognized text</th><th>Accepted / total</th><th>Mean confidence</th><th>Gender</th></tr></thead><tbody id="historyRows"></tbody></table></div>
+      <p id="storageNotice" class="muted" role="status"></p>
+    </section>
+    <section id="how" class="how">
+      <div><h2>How it works</h2><p>Three simple steps. No webcam needed.</p></div>
+      <div class="how-item"><span>1</span><h3>Upload</h3><p>Choose clear images of trained ISL gestures.</p></div>
+      <div class="how-item"><span>2</span><h3>Recognize</h3><p>FastAPI sends images to the trained CNN.</p></div>
+      <div class="how-item"><span>3</span><h3>Listen</h3><p>Read or speak the predicted message.</p></div>
+    </section>
+    <footer><span>SignSpeak AI</span><span>Static image recognition · CNN + FastAPI</span><a href="/docs" target="_blank" rel="noopener">API documentation ↗</a></footer>
+  </main>
+</body>
+</html>
